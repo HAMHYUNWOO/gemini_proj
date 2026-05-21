@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>조선의 혁명가, 허균 퀴즈</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #e67e22;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Pretendard', 'Malgun Gothic', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        #quiz-container {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .active {
+            display: block;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-color);
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background-color: #fff;
+            border: 2px solid #ddd;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.1rem;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            border-color: var(--accent-color);
+            background-color: #fff8f0;
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda;
+            border-color: #28a745;
+        }
+
+        .option-btn.wrong {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        #progress {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .explanation {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: #e9ecef;
+            border-radius: 8px;
+            display: none;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        #score-display {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <!-- Start Screen -->
+    <div id="start-screen" class="screen active">
+        <h1>조선의 자유로운 영혼<br>허균(許筠) 퀴즈</h1>
+        <p>우리나라 최초의 한글 소설 '홍길동전'의 저자이자,<br>시대를 앞서갔던 혁명가 허균에 대해 알아봅시다.</p>
+        <button class="btn" onclick="startQuiz()">퀴즈 시작하기</button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="screen">
+        <div id="progress">질문 1 / 5</div>
+        <h2 id="question-text">질문 내용이 여기에 표시됩니다.</h2>
+        <div class="options-container" id="options">
+            <!-- Options will be injected here -->
+        </div>
+        <div id="explanation" class="explanation"></div>
+        <button id="next-btn" class="btn" style="display: none;" onclick="nextQuestion()">다음 문제</button>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="screen">
+        <h1>퀴즈 완료!</h1>
+        <p>당신의 점수는:</p>
+        <div id="score-display">0 / 5</div>
+        <p id="result-message"></p>
+        <button class="btn" onclick="resetQuiz()">다시 도전하기</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            question: "허균이 지었다고 알려진, 우리나라 최초의 한글 소설은 무엇일까요?",
+            options: ["구운몽", "홍길동전", "춘향전", "사씨남정기"],
+            correct: 1,
+            explanation: "허균은 사회 모순을 비판하고 평등한 세상을 꿈꾸며 '홍길동전'을 지었습니다."
+        },
+        {
+            question: "허균의 호(號) 중 하나로, 강원도 강릉의 지명에서 유래한 것은?",
+            options: ["백운", "율곡", "교산", "다산"],
+            correct: 2,
+            explanation: "허균의 호 '교산(蛟山)'은 그가 태어난 강릉 외가 근처의 산 이름에서 따왔습니다."
+        },
+        {
+            question: "허균의 누나이자 조선 시대를 대표하는 천재 여류 시인은 누구일까요?",
+            options: ["신사임당", "허난설헌", "황진이", "매창"],
+            correct: 1,
+            explanation: "허난설헌(허초희)은 허균의 누나로, 당시 여성으로서 드물게 뛰어난 문학적 재능을 펼쳤습니다."
+        },
+        {
+            question: "허균이 꿈꿨던 이상 사회의 주인공으로, '능력 있는 민중'을 뜻하는 말은?",
+            options: ["유민", "호민", "원민", "순민"],
+            explanation: "허균은 '호민론'에서 세상을 바꾸는 주체로 깨어 있는 백성인 '호민(豪民)'을 제시했습니다.",
+            correct: 1
+        },
+        {
+            question: "허균은 어떤 임금 때 역모 혐의로 처형당했나요?",
+            options: ["선조", "광해군", "인조", "숙종"],
+            correct: 1,
+            explanation: "허균은 1618년(광해군 10년) 역모 사건에 휘말려 처형되었습니다."
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    function startQuiz() {
+        showScreen('quiz-screen');
+        loadQuestion();
+    }
+
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function loadQuestion() {
+        const q = questions[currentQuestionIndex];
+        document.getElementById('progress').innerText = `질문 ${currentQuestionIndex + 1} / ${questions.length}`;
+        document.getElementById('question-text').innerText = q.question;
+        
+        const optionsContainer = document.getElementById('options');
+        optionsContainer.innerHTML = '';
+        
+        q.options.forEach((opt, index) => {
+            const button = document.createElement('button');
+            button.innerText = opt;
+            button.classList.add('option-btn');
+            button.onclick = () => checkAnswer(index);
+            optionsContainer.appendChild(button);
+        });
+
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+    }
+
+    function checkAnswer(selectedIndex) {
+        const q = questions[currentQuestionIndex];
+        const buttons = document.querySelectorAll('.option-btn');
+        
+        // Disable all buttons after selection
+        buttons.forEach(btn => btn.disabled = true);
+
+        if (selectedIndex === q.correct) {
+            buttons[selectedIndex].classList.add('correct');
+            score++;
+        } else {
+            buttons[selectedIndex].classList.add('wrong');
+            buttons[q.correct].classList.add('correct');
+        }
+
+        const expDiv = document.getElementById('explanation');
+        expDiv.innerText = q.explanation;
+        expDiv.style.display = 'block';
+        document.getElementById('next-btn').style.display = 'inline-block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        showScreen('result-screen');
+        document.getElementById('score-display').innerText = `${score} / ${questions.length}`;
+        
+        let message = "";
+        if (score === questions.length) message = "완벽합니다! 허균 전문가이시네요!";
+        else if (score >= 3) message = "허균에 대해 꽤 잘 알고 계시군요!";
+        else message = "허균에 대해 조금 더 알아볼까요?";
+        
+        document.getElementById('result-message').innerText = message;
+    }
+
+    function resetQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        showScreen('start-screen');
+    }
+</script>
+
+</body>
+</html>

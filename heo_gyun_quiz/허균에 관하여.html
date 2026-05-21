@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>허균 지식 문제은행 퀴즈</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #e67e22;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Pretendard', 'Malgun Gothic', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        #quiz-container {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .main-img {
+            width: 100%;
+            max-width: 300px;
+            height: auto;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .active {
+            display: block;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-color);
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background-color: #fff;
+            border: 2px solid #ddd;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.1rem;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            border-color: var(--accent-color);
+            background-color: #fff8f0;
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda;
+            border-color: #28a745;
+        }
+
+        .option-btn.wrong {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        #progress {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .explanation {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: #e9ecef;
+            border-radius: 8px;
+            display: none;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        #score-display {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <!-- Start Screen -->
+    <div id="start-screen" class="screen active">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/f/f4/Korea-Portrait_of_Heo_Gyo-Joseon.jpg" alt="허균 가문의 인물 초상" class="main-img">
+        <h1>허균 지식 문제은행</h1>
+        <p>매번 새로운 문제가 출제됩니다!<br>허균에 대한 깊은 지식을 테스트해보세요.</p>
+        <button class="btn" onclick="startQuiz()">랜덤 10문제 시작</button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="screen">
+        <div id="progress">질문 1 / 10</div>
+        <h2 id="question-text">질문 내용</h2>
+        <div class="options-container" id="options"></div>
+        <div id="explanation" class="explanation"></div>
+        <button id="next-btn" class="btn" style="display: none;" onclick="nextQuestion()">다음 문제</button>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="screen">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/a/a1/Heo_Nanseolheon_birthplace_01.jpg" id="result-img" alt="강릉 허균 허난설헌 생가" class="main-img">
+        <h1>퀴즈 결과</h1>
+        <div id="score-display">0 / 10</div>
+        <p id="result-message"></p>
+        <button class="btn" onclick="resetQuiz()">다시 도전하기</button>
+    </div>
+</div>
+
+<script>
+    const questionBank = [
+        {
+            question: "허균이 지었다고 알려진, 우리나라 최초의 한글 소설은?",
+            options: ["홍길동전", "구운몽", "춘향전", "사씨남정기"],
+            correct: "홍길동전",
+            explanation: "허균은 사회적 차별과 모순을 비판하며 '홍길동전'을 지었습니다."
+        },
+        {
+            question: "허균의 호(號) 중 강릉의 지명에서 유래한 가장 유명한 것은?",
+            options: ["교산", "백월", "성소", "학산"],
+            correct: "교산",
+            explanation: "교산(蛟山)은 허균이 태어난 강릉 외가 근처의 산 이름입니다."
+        },
+        {
+            question: "허균의 누나이자 조선 최고의 천재 여류 시인은?",
+            options: ["허난설헌", "신사임당", "황진이", "어우동"],
+            correct: "허난설헌",
+            explanation: "허난설헌(허초희)은 허균과 함께 문학적 재능을 떨친 남매입니다."
+        },
+        {
+            question: "허균이 '호민론'에서 제시한, 세상을 바꾸는 주체인 '깨어 있는 백성'은?",
+            options: ["호민", "원민", "순민", "유민"],
+            correct: "호민",
+            explanation: "허균은 스스로의 권리를 알고 저항할 줄 아는 백성을 '호민(豪民)'이라 불렀습니다."
+        },
+        {
+            question: "허균은 어떤 왕의 통치 시기에 처형되었나요?",
+            options: ["광해군", "선조", "인조", "숙종"],
+            correct: "광해군",
+            explanation: "허균은 1618년 광해군 대에 역모 혐의로 처형당했습니다."
+        },
+        {
+            question: "허균이 유배지에서 지은 우리나라 최초의 음식 평론서는?",
+            options: ["도문대작", "산가요록", "음식디미방", "수운잡방"],
+            correct: "도문대작",
+            explanation: "유배지에서 먹고 싶은 음식을 회상하며 적은 책이 '도문대작'입니다."
+        },
+        {
+            question: "허균의 아버지이자 강릉 '초당 두부'의 유래가 된 인물은?",
+            options: ["허엽", "허성", "허봉", "허준"],
+            correct: "허엽",
+            explanation: "허엽의 호 '초당'을 따서 오늘날 강릉의 유명한 초당 두부가 되었습니다."
+        },
+        {
+            question: "허균의 스승으로, 신분 차별의 아픔을 함께 나눴던 서얼 출신 시인은?",
+            options: ["이달", "이황", "이이", "정철"],
+            correct: "이달",
+            explanation: "손곡 이달은 허균에게 문학과 신분 차별에 대한 저항 정신을 가르쳤습니다."
+        },
+        {
+            question: "허균이 누나의 시를 모아 중국에서 간행하여 유명하게 만든 시집은?",
+            options: ["난설헌집", "교산유고", "성소부부고", "학산초담"],
+            correct: "난설헌집",
+            explanation: "허균은 누나의 시가 사라지는 것이 안타까워 직접 '난설헌집'을 펴냈습니다."
+        },
+        {
+            question: "허균이 명나라에서 가져와 조선에 소개한 서양 관련 서적은?",
+            options: ["천주실의", "도덕경", "불교대전", "기하원본"],
+            correct: "천주실의",
+            explanation: "허균은 명나라 사행 길에 천주교 서적인 '천주실의'를 가져온 것으로 전해집니다."
+        },
+        {
+            question: "허균의 또 다른 호로, '깨어 있는 곳'이라는 뜻을 가진 것은?",
+            options: ["성소", "백월", "학산", "蛟山"],
+            correct: "성소",
+            explanation: "성소(惺所)는 허균이 자주 사용하던 또 다른 호입니다."
+        },
+        {
+            question: "허균의 가족을 문학적 재능이 뛰어나다고 하여 일컫는 말은?",
+            options: ["허씨 오문장", "허씨 오형제", "강릉 오현", "교산 가문"],
+            correct: "허씨 오문장",
+            explanation: "허엽과 그 자녀들 모두가 뛰어난 문장가였기에 '허씨 오문장'이라 불립니다."
+        },
+        {
+            question: "허균이 '홍길동전' 창작에 영감을 얻었다고 알려진 서얼들의 난은?",
+            options: ["칠서의 난", "임꺽정의 난", "이괄의 난", "홍경래의 난"],
+            correct: "칠서의 난",
+            explanation: "일곱 명의 서얼이 일으킨 '칠서의 난'은 신분 차별의 비극을 보여준 사건이었습니다."
+        },
+        {
+            question: "허균이 '도문대작'에서 가장 맛있다고 극찬한 금강산 특산물 떡은?",
+            options: ["서기병", "송편", "가래떡", "절편"],
+            correct: "서기병",
+            explanation: "석이버섯으로 만든 서기병을 최고로 쳤습니다."
+        },
+        {
+            question: "허균이 처형된 후 그의 작품들은 오랫동안 어떤 취급을 받았나요?",
+            options: ["금서 처리", "국가 권장", "교과서 수록", "해외 수출"],
+            correct: "금서 처리",
+            explanation: "역적의 저술이라 하여 오랫동안 금기시되었습니다."
+        }
+    ];
+
+    let questions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    function startQuiz() {
+        // Shuffle whole bank and pick 10
+        questions = shuffleArray([...questionBank]).slice(0, 10);
+        currentQuestionIndex = 0;
+        score = 0;
+        showScreen('quiz-screen');
+        loadQuestion();
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function loadQuestion() {
+        const q = questions[currentQuestionIndex];
+        document.getElementById('progress').innerText = `질문 ${currentQuestionIndex + 1} / ${questions.length}`;
+        document.getElementById('question-text').innerText = q.question;
+        
+        const optionsContainer = document.getElementById('options');
+        optionsContainer.innerHTML = '';
+        
+        // Shuffle options too
+        const shuffledOpts = shuffleArray([...q.options]);
+        
+        shuffledOpts.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.classList.add('option-btn');
+            btn.onclick = () => checkAnswer(opt, btn);
+            optionsContainer.appendChild(btn);
+        });
+
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+    }
+
+    function checkAnswer(selected, btn) {
+        const q = questions[currentQuestionIndex];
+        const buttons = document.querySelectorAll('.option-btn');
+        
+        buttons.forEach(b => {
+            b.disabled = true;
+            if (b.innerText === q.correct) b.classList.add('correct');
+        });
+
+        if (selected === q.correct) {
+            score++;
+        } else {
+            btn.classList.add('wrong');
+        }
+
+        const exp = document.getElementById('explanation');
+        exp.innerText = q.explanation;
+        exp.style.display = 'block';
+        document.getElementById('next-btn').style.display = 'inline-block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        showScreen('result-screen');
+        document.getElementById('score-display').innerText = `${score} / ${questions.length}`;
+        
+        let msg = "";
+        const p = (score / questions.length) * 100;
+        if (p === 100) msg = "완벽합니다! 허균 박사님이시네요!";
+        else if (p >= 70) msg = "훌륭합니다! 허균에 대해 많이 알고 계시군요.";
+        else if (p >= 40) msg = "잘하셨습니다. 조금 더 알아볼까요?";
+        else msg = "허균의 생애를 다시 한번 읽어보시는 건 어떨까요?";
+        
+        document.getElementById('result-message').innerText = msg;
+    }
+
+    function resetQuiz() {
+        showScreen('start-screen');
+    }
+</script>
+
+</body>
+</html>
